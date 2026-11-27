@@ -1,10 +1,12 @@
 package com.mycompany.modelo;
 
+import java.io.BufferedWriter;
 import modelo.Producto;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
@@ -75,13 +77,13 @@ public class tiendaController {
         } else if (tabla.getSelectionModel().getSelectedItem() == null) {
             lblMensaje.setText("Seleccione una un item");
 
-        } else {
+        } else if (Integer.parseInt(txtCantidad.getText()) < 0 || Integer.parseInt(txtCantidad.getText()) < tabla.getSelectionModel().getSelectedItem().getStock()) {
             int cant = Integer.parseInt(txtCantidad.getText());
             String nombre = tabla.getSelectionModel().getSelectedItem().getNombre();
+            double precio = tabla.getSelectionModel().getSelectedItem().getPrecio();
             lista.getItems().add(nombre + "---" + cant);
             tabla.getSelectionModel().getSelectedItem().setStock(tabla.getSelectionModel().getSelectedItem().getStock() - cant);
-            tabla.refresh();
-            guardar();
+
         }
     }
 
@@ -115,5 +117,34 @@ public class tiendaController {
 
     @FXML
     private void confirmar() {
+
+        if (lista.getItems().isEmpty()) {
+            lblMensaje.setText("Ingrese productos al carrito");
+        } else {
+            BufferedWriter bw = null;
+            try {
+                for (int i = 0; i < lista.getItems().size(); i++) {
+                    FileWriter fw = new FileWriter("ticket.txt", true);
+                    bw = new BufferedWriter(fw);
+
+                    bw.write(nomre + "-" + cant + "-" + sub);
+                    bw.newLine();
+                }
+                bw.write("Total a pagar $" + total);
+                bw.newLine();
+            } catch (IOException e) {
+                lblMensaje.setText("Error al guardar");
+            } finally {
+                try {
+                    if (bw != null) {
+                        bw.close();
+                    }
+                } catch (IOException e) {
+                    lblMensaje.setText("Error al cerrar");
+                }
+            }
+
+        }
+        tabla.refresh();
     }
 }
